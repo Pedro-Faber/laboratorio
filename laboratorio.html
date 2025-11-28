@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Assistente Virtual do Laboratório Escolar</title>
+  <style>
+    :root{--accent:#7900d0;--bg:#3b005b;--card:#ffffff;--muted:#6b7280}
+    *{box-sizing:border-box}
+    body{font-family:Inter,system-ui,Arial,sans-serif;margin:0;background:linear-gradient(180deg,var(--bg),#eef5ff);color:#111}
+    header{background:linear-gradient(90deg,var(--accent),#260045);color:#ffffff;padding:20px 24px;display:flex;align-items:center;gap:16px}
+    header h1{font-size:1.2rem;margin:0}
+    .container{max-width:1100px;margin:28px auto;padding:0 16px}
+    .grid{display:grid;grid-template-columns:320px 1fr;gap:20px}
+    .card{background:var(--card);border-radius:12px;padding:16px;box-shadow:0 6px 18px rgb(254, 254, 254)}
+
+    /* sidebar */
+    .tools-list{display:flex;flex-direction:column;gap:8px}
+    .tool{padding:10px;border-radius:8px;cursor:pointer;border:1px solid transparent;display:flex;align-items:center;gap:10px}
+    .tool:hover{background:#e487fc92}
+    .tool.active{background:#ffffff;border-color:#480067}
+    .tool .emoji{font-size:20px}
+
+    /* main */
+    .assistant-area{display:flex;flex-direction:column;height:70vh}
+    .chat{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:12px}
+    .msg{max-width:78%;padding:10px 12px;border-radius:10px}
+    .msg.assistant{background:#d693ffa3;align-self:flex-start}
+    .msg.user{background:#bb0303;align-self:flex-end}
+
+    .controls{display:flex;gap:8px;margin-top:12px}
+    input[type=text]{flex:1;padding:10px;border-radius:8px;border:1px solid #a000cc}
+    button{background:var(--accent);color:#fff;border:none;padding:10px 14px;border-radius:8px;cursor:pointer}
+
+    /* details */
+    .meta h2{margin:0 0 8px 0}
+    .steps{list-style:decimal;margin:0 0 12px 20px;color:#111}
+    .safety{background:hsl(266, 100%, 82%);border-left:4px solid #000000;padding:10px;border-radius:6px}
+
+    footer{margin-top:18px;text-align:center;color:var(--muted);font-size:0.9rem}
+
+    /* responsive */
+    @media (max-width:900px){.grid{grid-template-columns:1fr}.container{padding:12px}.assistant-area{height:60vh}}
+  </style>
+</head>
+<body>
+  <header>
+    <div style="font-size:26px;">🤖</div>
+    <div>
+      <h1>Assistente Virtual — Laboratório Escolar</h1>
+      <div style="font-size:12px;opacity:.9">Guia passo-a-passo para uso de ferramentas do laboratório</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <aside class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <strong>Ferramentas</strong>
+          <small style="color:var(--muted)">Selecione uma</small>
+        </div>
+        <nav class="tools-list" id="toolsList">
+          <div class="tool active" data-tool="impressora3d"><div class="emoji">🖨️</div><div><strong>Impressora 3D</strong><div style="font-size:12px;color:var(--muted)">FDM — PLA/ABS</div></div></div>
+          <div class="tool" data-tool="laserCorte"><div class="emoji">🔪</div><div><strong>Máquina de Corte</strong><div style="font-size:12px;color:var(--muted)">Laser / CNC</div></div></div>
+          <div class="tool" data-tool="tubosEnsaio"><div class="emoji">🧪</div><div><strong>Tubos de Ensaio</strong><div style="font-size:12px;color:var(--muted)">Manuseio e descarte</div></div></div>
+          <div class="tool" data-tool="microscópio"><div class="emoji">🔬</div><div><strong>Microscópio</strong><div style="font-size:12px;color:var(--muted)">Óptico — lâminas</div></div></div>
+          <div class="tool" data-tool="solda"><div class="emoji">⚡</div><div><strong>Estação de Solda</strong><div style="font-size:12px;color:var(--muted)">Eletrônica básica</div></div></div>
+        </nav>
+
+        <hr style="margin:12px 0;border:none;border-top:1px solid #000000"/>
+        <div style="font-size:13px;color:var(--muted)">
+          <strong>Boas práticas</strong>
+          <ul style="margin:8px 0 0 18px;color:#d80000">
+            <li>Use EPI (óculos, luvas) quando necessário</li>
+            <li>Leia o manual antes de operar</li>
+            <li>Solicite supervisão para cortes e solda</li>
+          </ul>
+        </div>
+      </aside>
+
+      <section class="card">
+        <div class="assistant-area">
+          <div class="meta" id="meta">
+            <h2 id="title">Impressora 3D — Visão Geral</h2>
+            <p id="intro" style="margin:6px 0;color:var(--muted)">Escolha uma ferramenta ao lado para ver instruções passo a passo, checklists de segurança e vídeos rápidos.</p>
+          </div>
+
+          <div class="chat" id="chat" aria-live="polite">
+            <div class="msg assistant" id="firstMsg">Olá! Eu sou a assistente do laboratório. Quer instruções passo a passo, checklist de segurança, ou um script de preparação para a sua atividade?</div>
+          </div>
+
+          <div class="controls">
+            <input id="userInput" type="text" placeholder="Escreva sua pergunta (ex.: 'como calibrar a impressora?')" />
+            <button id="sendBtn">Enviar</button>
+            <button id="ttsBtn" title="Ler instruções">🔊</button>
+          </div>
+
+        </div>
+
+        <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <button onclick="printSteps()">Imprimir passos</button>
+          <button onclick="downloadPDF()">Salvar (PDF)</button>
+          <div style="margin-left:auto;color:var(--muted);font-size:13px">Status: <span id="status">Pronto</span></div>
+        </div>
+
+        <footer>Desenvolvido para uso educacional · Sempre siga as regras da sua escola</footer>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // --- Dados das ferramentas (textos em pt-BR) ---
+    const TOOLS = {
+      impressora3d: {
+        title: 'Impressora 3D (FDM)',
+        intro: 'Uso básico para peças em PLA/ABS. Verifique a área de impressão e o filamento.',
+        steps: [
+          'Prepare o modelo em um software de fatiamento (ex: Cura, PrusaSlicer).',
+          'Escolha configurações: material, temperatura do bico e da mesa, preenchimento.',
+          'Nivele a mesa (bed leveling) manualmente ou auto-level.',
+          'Carregue o filamento e pré-aqueça a extrusora.',
+          'Inicie a impressão e monitore os primeiros 2-5 minutos.',
+          'Ao terminar, aguarde a mesa esfriar antes de retirar a peça.'
+        ],
+        safety: ['Nunca toque no bico aquecido (>=200ºC).','Use óculos de proteção para remoção com lâminas.','Mantenha a área ventilada ao imprimir materiais como ABS.']
+      },
+      laserCorte: {
+        title: 'Máquina de Corte (Laser/CNC)',
+        intro: 'Uso para cortar ou gravar materiais (madeira, acrílico).',
+        steps: [
+          'Escolha material compatível e posicione-o firmemente na mesa.',
+          'Defina potência e velocidade de corte para o material.',
+          'Faça um teste de corte em uma área pequena.',
+          'Nunca deixe a máquina funcionando sem supervisão.',
+          'Use extração de fumaça/ventilação durante a operação.'
+        ],
+        safety: ['Proteção ocular específica para lasers (quando aplicável).','Remova materiais com respingos ou pó inflamável da área.','Tenha extintor por perto e conheça o procedimento de emergência.']
+      },
+      tubosEnsaio: {
+        title: 'Tubos de Ensaio e Vidrarias',
+        intro: 'Boa prática para manipulação de líquidos e produtos químicos simples.',
+        steps: [
+          'Use luvas e óculos de proteção.',
+          'Leia o rótulo e a ficha de segurança do reagente.',
+          'Use pipetas ou funil para transferências.',
+          'Nunca pipete com a boca.',
+          'Descarte conforme orientação do laboratório.'
+        ],
+        safety: ['Conheça a localização do chuveiro de emergência e lava-olhos.','Etiquete recipientes com nome do conteúdo e data.','Descarte resíduos químicos conforme protocolo.']
+      },
+      microscópio: {
+        title: 'Microscópio Óptico',
+        intro: 'Preparação de lâminas e observação de amostras.',
+        steps: [
+          'Lave as lâminas e câmaras antes do uso.',
+          'Coloque a amostra no centro e adicione lamínula se necessário.',
+          'Inicie com objetiva de menor ampliação e foque lentamente.',
+          'Aumente a ampliação cuidadosamente.',
+          'Limpe as objetivas com papel apropriado após uso.'
+        ],
+        safety: ['Manuseie vidro com cuidado para evitar cortes.','Desligue a fonte de luz ao terminar.']
+      },
+      solda: {
+        title: 'Estação de Solda',
+        intro: 'Soldagem de componentes eletrônicos em pequenas placas.',
+        steps: [
+          'Use máscara e ventilação local (ex.: exaustor).',
+          'Aqueça a ponta e limpe com esponja úmida.',
+          'Aplique solda e aqueça o ponto rapidamente; evite aquecer por muito tempo.',
+          'Desligue a estação após uso e guarde a ponta com cuidado.'
+        ],
+        safety: ['Evite inalar fumaça de solda.','Cuidado com queimaduras (ponta >300ºC).','Use suporte para a estação e mantenha fio terra quando necessário.']
+      }
+    };
+
+    // --- Elementos ---
+    const toolsList = document.getElementById('toolsList');
+    const title = document.getElementById('title');
+    const intro = document.getElementById('intro');
+    const chat = document.getElementById('chat');
+    const status = document.getElementById('status');
+
+    // Initialize selection
+    function selectTool(key){
+      document.querySelectorAll('.tool').forEach(el=>el.classList.remove('active'));
+      const el = document.querySelector(`.tool[data-tool="${key}"]`);
+      if(el) el.classList.add('active');
+      const tool = TOOLS[key];
+      title.textContent = tool.title;
+      intro.textContent = tool.intro;
+      renderToolDetails(tool);
+      status.textContent = 'Selecionado: ' + tool.title;
+    }
+
+    function renderToolDetails(tool){
+      // clear chat area then show steps + safety
+      chat.innerHTML = '';
+      const helper = document.createElement('div'); helper.className='msg assistant';
+      helper.innerHTML = `<strong>Resumo rápido</strong><div style="margin-top:6px">${tool.intro}</div>`;
+      chat.appendChild(helper);
+
+      const stepsMsg = document.createElement('div'); stepsMsg.className='msg assistant';
+      stepsMsg.innerHTML = `<strong>Passos principais</strong><ol class="steps">${tool.steps.map(s=>'\n<li>'+s+'</li>').join('')}</ol>`;
+      chat.appendChild(stepsMsg);
+
+      const safetyMsg = document.createElement('div'); safetyMsg.className='msg assistant';
+      safetyMsg.innerHTML = `<strong>Segurança</strong><div class="safety">${tool.safety.map(s=>'\n<div>• '+s+'</div>').join('')}</div>`;
+      chat.appendChild(safetyMsg);
+
+      // auto-scroll
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    // attach listeners to sidebar
+    document.querySelectorAll('.tool').forEach(el=>{
+      el.addEventListener('click',()=> selectTool(el.dataset.tool));
+    });
+
+    // initial
+    selectTool('impressora3d');
+
+    // --- Chat input logic (simples, local) ---
+    const input = document.getElementById('userInput');
+    document.getElementById('sendBtn').addEventListener('click',sendMessage);
+    input.addEventListener('keydown',(e)=>{if(e.key==='Enter') sendMessage();});
+
+    function sendMessage(){
+      const text = input.value.trim();
+      if(!text) return;
+      const u = document.createElement('div'); u.className='msg user'; u.textContent=text; chat.appendChild(u);
+      input.value='';
+      // basic local "NLP" to answer some questions
+      const key = document.querySelector('.tool.active').dataset.tool;
+      const tool = TOOLS[key];
+      const answer = generateAnswer(text.toLowerCase(), tool);
+      const a = document.createElement('div'); a.className='msg assistant'; a.innerHTML = answer;
+      chat.appendChild(a);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function generateAnswer(q, tool){
+      if(q.includes('passo')||q.includes('como')||q.includes('instru')){
+        return `<strong>Passos sugeridos</strong><ol class="steps">${tool.steps.map(s=>'\n<li>'+s+'</li>').join('')}</ol>`;
+      }
+      if(q.includes('seguran')||q.includes('protec')){
+        return `<strong>Checklist de segurança</strong><div class="safety">${tool.safety.map(s=>'\n<div>• '+s+'</div>').join('')}</div>`;
+      }
+      if(q.includes('calibr')||q.includes('nivel')){
+        return 'Dica: sempre calibre a mesa antes de imprimir. Use um papel entre bico e mesa e ajuste até encontrar leve resistência.';
+      }
+      if(q.includes('filamento')||q.includes('pla')||q.includes('abs')){
+        return 'Escolha PLA para protótipos rápidos (boa adesão e fácil impressão). ABS precisa de mesa aquecida e mais ventilação.';
+      }
+      // fallback
+      return 'Boa pergunta! Aqui vão algumas dicas rápidas:\n<ul>${tool.steps.slice(0,3).map(s=>"<li>"+s+"</li>").join("")}</ul>Se quiser, peça: "mostrar passos" ou "checklist de segurança".';
+    }
+
+    // --- Text-to-speech (Web Speech API) ---
+    document.getElementById('ttsBtn').addEventListener('click',()=>{
+      const textToRead = Array.from(document.querySelectorAll('.msg.assistant')).map(m=>m.textContent).slice(-2).join('\n');
+      if('speechSynthesis' in window){
+        const utter = new SpeechSynthesisUtterance(textToRead);
+        utter.lang = 'pt-BR';
+        speechSynthesis.cancel();
+        speechSynthesis.speak(utter);
+      } else alert('Navegador não suporta síntese de voz.');
+    });
+
+    // --- Print / PDF helpers (simple) ---
+    function printSteps(){
+      window.print();
+    }
+
+    function downloadPDF(){
+      alert('Dica: use a opção de impressão do navegador e escolha "Salvar como PDF".');
+    }
+
+    // small accessibility: focus on chat when tool changes
+    toolsList.addEventListener('click',()=>{document.getElementById('userInput').focus();});
+
+    
+  </script>
+</body>
+</html>
